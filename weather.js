@@ -1,0 +1,50 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const cityInput = document.getElementById("city-input");
+    const getWeatherButton = document.getElementById("get-weather-btn");
+    const weatherInfo = document.getElementById("weather-info");
+    const displayCityName = document.getElementById("city-name");
+    const displayTemp = document.getElementById("temperature");
+    const displayDescription = document.getElementById("description");
+    const displayError = document.getElementById("error-message");
+
+    const API_KEY = "add your openweather api key here"
+
+    getWeatherButton.addEventListener('click', async () => {
+        const city = cityInput.value.trim();
+        if (!city) return;
+
+        try {
+            const weatherData = await fetchWeatherData(city);
+            displayWeatherData(weatherData);
+        } catch (error) {
+            showError();
+        }
+    })
+
+    async function fetchWeatherData(city) {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
+        const response = await fetch(url);
+        console.log("RESPONSE", response);
+
+        if (!response.ok) {
+            throw new Error("city not found");
+        }
+        const data = await response.json()
+        return data
+    }
+
+    function displayWeatherData(data) {
+        console.log(data);
+        const { name, main, weather, visibility, wind, clouds } = data;
+        displayCityName.textContent = name;
+        displayTemp.textContent = `Temprature: ${main.temp}, Clouds:${clouds.all}%`;
+        displayDescription.textContent = `Weather: ${weather[0].description}, visibility:${visibility}m, wind:${wind.speed}Km/h `;
+
+    }
+
+    function showError() {
+        weatherInfo.classList.remove('hidden');
+        errorMessage.classList.add('hidden')
+    }
+
+})
